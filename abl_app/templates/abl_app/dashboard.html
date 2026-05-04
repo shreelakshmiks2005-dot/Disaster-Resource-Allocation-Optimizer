@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Disaster Resource Allocation Optimizer</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'dashboard' %}">Disaster Resource Optimizer</a>
+            <div class="navbar-nav">
+                <a class="nav-link" href="{% url 'location_list' %}">Locations</a>
+                <a class="nav-link" href="{% url 'resource_list' %}">Resources</a>
+                <a class="nav-link" href="{% url 'demand_list' %}">Demands</a>
+                <a class="nav-link" href="{% url 'optimize_allocation' %}">Optimize Allocation</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <h1>Dashboard</h1>
+
+        <div class="row">
+            <div class="col-md-6">
+                <h3>Resource Summary</h3>
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Resource</th>
+                            <th>Available</th>
+                            <th>Allocated</th>
+                            <th>Remaining</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for summary in resource_summary %}
+                        <tr>
+                            <td>{{ summary.resource.name }} ({{ summary.resource.type }})</td>
+                            <td>{{ summary.resource.quantity_available }}</td>
+                            <td>{{ summary.allocated }}</td>
+                            <td>{{ summary.remaining }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="col-md-6">
+                <h3>Current Allocations</h3>
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Location</th>
+                            <th>Resource</th>
+                            <th>Allocated</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for allocation in allocations %}
+                        <tr>
+                            <td>{{ allocation.location.name }}</td>
+                            <td>{{ allocation.resource.name }}</td>
+                            <td>{{ allocation.allocated_quantity }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-md-6">
+                <h3>Locations ({{ locations|length }})</h3>
+                <ul class="list-group">
+                    {% for location in locations %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        {{ location.name }}
+                        <span class="badge bg-primary rounded-pill">Priority: {{ location.get_priority_level_display }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <div class="col-md-6">
+                <h3>Demands ({{ demands|length }})</h3>
+                <ul class="list-group">
+                    {% for demand in demands %}
+                    <li class="list-group-item">
+                        <strong>{{ demand.location.name }}</strong> - {{ demand.resource.name }}: {{ demand.required_quantity }}
+                        <span class="badge bg-secondary">{{ demand.get_priority_display }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
